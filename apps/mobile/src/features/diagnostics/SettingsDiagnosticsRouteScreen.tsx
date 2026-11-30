@@ -155,20 +155,17 @@ function CrashReportsSetting() {
   const [saving, setSaving] = useState(false);
   const ready = AsyncResult.isSuccess(preferences) && !preferences.waiting;
   const enabled = AsyncResult.isSuccess(preferences)
-    ? preferences.value.crashReportsEnabled !== false
-    : true;
+    ? preferences.value.crashReportsEnabled === true
+    : false;
 
   const change = (value: boolean) => {
     setSaving(true);
-    // Sending stops before the save and starts only after it.
-    if (!value) void setCrashReportsEnabled(false);
+    void setCrashReportsEnabled(false);
     savePreferences({ crashReportsEnabled: value })
       .then((exit) => {
         if (Exit.isFailure(exit)) {
           console.warn("[diagnostics] could not save the crash report setting", exit.cause);
-          return value ? undefined : setCrashReportsEnabled(true);
         }
-        return value ? setCrashReportsEnabled(true) : undefined;
       })
       .catch((error: unknown) => {
         console.warn("[diagnostics] could not apply the crash report setting", error);
@@ -188,9 +185,8 @@ function CrashReportsSetting() {
         />
       </SettingsSection>
       <Text className="px-2 text-sm leading-normal text-foreground-muted">
-        When the app crashes or hits an error, it sends the error message, the stack trace, the app
-        version, and the device model and OS version to the T3 Code team. Each launch also sends
-        startup timings. Reports carry a random ID for this install.
+        Telemetry and remote crash reporting are removed in this build. Defaults to off and sends no
+        data even when enabled.
       </Text>
     </View>
   );

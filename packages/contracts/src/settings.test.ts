@@ -544,3 +544,15 @@ describe("server model preferences", () => {
     expect(decodeServerSettingsPatch(input)).toEqual(input);
   });
 });
+
+describe("client telemetry setting", () => {
+  it("defaults telemetryEnabled to false and persists boolean values", () => {
+    expect(decodeClientSettings({}).telemetryEnabled).toBe(false);
+    expect(encodeClientSettings(decodeClientSettings({ telemetryEnabled: true }))).toMatchObject({
+      telemetryEnabled: true,
+    });
+    expect(decodeClientSettingsPatch({ telemetryEnabled: true })).toEqual({
+      telemetryEnabled: true,
+    });
+  });
+});
