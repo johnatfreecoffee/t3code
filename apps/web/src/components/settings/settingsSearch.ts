@@ -705,6 +705,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["timestamp clock locale system browser os 12 hour 24 hour"],
   },
   {
+    id: "telemetry",
+    title: "Telemetry",
+    to: "/settings/general",
+    searchTerms: ["analytics tracking privacy off disabled opt in out"],
+  },
+  {
     id: "response-streaming",
     title: "Response streaming",
     to: "/settings/threads",
