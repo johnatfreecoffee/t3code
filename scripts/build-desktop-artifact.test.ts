@@ -39,6 +39,7 @@ import {
   packWindowsServerAsar,
   preflightWindowsDesktopBuild,
   renderMacPasskeyEntitlements,
+  resolveDesktopProductName,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
   resolveMacPasskeySigningConfiguration,
@@ -1974,3 +1975,8 @@ it.effect.skipIf(!symlinksSupported)("preserves relative links when replacing di
     assert.equal(yield* fs.readFileString(path.join(output, app, "Current")), "rebuilt-app");
   }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
 );
+
+it("resolves T3 as the desktop product name for stable and nightly versions", () => {
+  assert.equal(resolveDesktopProductName("0.1.9"), "T3");
+  assert.equal(resolveDesktopProductName("0.1.9-nightly.20261130.1"), "T3");
+});

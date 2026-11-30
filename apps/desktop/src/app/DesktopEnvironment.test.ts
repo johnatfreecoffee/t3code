@@ -72,4 +72,30 @@ describe("DesktopEnvironment", () => {
       assert.equal(production.stateDir, "/Users/alice/.t3/userdata");
     }),
   );
+
+  it.effect(
+    "uses T3 without stage suffix in packaged builds and keeps appUserModelId unchanged",
+    () =>
+      Effect.gen(function* () {
+        const stable = yield* makeEnvironment({ isPackaged: true, appVersion: "1.2.3" });
+        const nightly = yield* makeEnvironment({
+          isPackaged: true,
+          appVersion: "1.2.3-nightly.20261028.1",
+        });
+        const development = yield* makeEnvironment(
+          { isPackaged: false, appVersion: "1.2.3" },
+          { VITE_DEV_SERVER_URL: "http://localhost:5173" },
+        );
+
+        assert.equal(stable.branding.baseName, "T3");
+        assert.equal(stable.displayName, "T3");
+        assert.equal(stable.appUserModelId, "com.t3tools.t3code");
+
+        assert.equal(nightly.branding.baseName, "T3");
+        assert.equal(nightly.displayName, "T3");
+
+        assert.equal(development.branding.baseName, "T3");
+        assert.equal(development.displayName, "T3 (Dev)");
+      }),
+  );
 });

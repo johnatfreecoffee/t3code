@@ -1291,4 +1291,46 @@ describe("DesktopUpdates under a managed policy", () => {
       }),
     ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
   });
+
+  it.effect(
+    "keeps auto-update permanently off by default when T3CODE_DISABLE_AUTO_UPDATE is omitted",
+    () => {
+      const harness = makeHarness({
+        env: { T3CODE_DISABLE_AUTO_UPDATE: undefined },
+        policy: managed({
+          allowNightly: true,
+          feedUrl: "https://updates.example.com/t3code",
+        }),
+      });
+
+      return Effect.scoped(
+        Effect.gen(function* () {
+          const updates = yield* DesktopUpdates.DesktopUpdates;
+          const desktopState = yield* DesktopState.DesktopState;
+          yield* updates.configure;
+
+          const configured = yield* updates.getState;
+          assert.equal(configured.status, "disabled");
+          assert.isFalse(configured.enabled);
+          assert.isFalse(yield* Ref.get(desktopState.canInstallUpdates));
+          assert.deepEqual(harness.feedUrls(), []);
+          assert.equal(harness.listenerCount(), 0);
+          assert.equal(harness.checkCount(), 0);
+
+          yield* TestClock.adjust("5 hours");
+          assert.equal(harness.checkCount(), 0);
+
+          const switched = yield* updates.setChannel("nightly");
+          assert.equal(switched.status, "disabled");
+          assert.isFalse(switched.enabled);
+          assert.equal(harness.checkCount(), 0);
+
+          const manualCheck = yield* updates.check("menu");
+          assert.isFalse(manualCheck.checked);
+          assert.equal(manualCheck.state.status, "disabled");
+          assert.equal(harness.checkCount(), 0);
+        }),
+      ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+    },
+  );
 });
